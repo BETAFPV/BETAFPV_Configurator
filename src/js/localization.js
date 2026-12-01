@@ -30,6 +30,10 @@ i18n.init = function(cb) {
             .init({
                 lng: userLanguage,
                 getAsync: false,
+                // i18next >= 20 compatibility: keep the v19 behaviour
+                load: 'currentOnly',                   // 'zh_CN' must not also try to load a missing 'zh' bundle
+                returnEmptyString: true,               // empty translations render as "", not as the key
+                missingInterpolationHandler: () => '', // unfilled {{vars}} render as "", not literally
                 debug: true,
                 ns: ['messages'],
                 defaultNS:['messages'],

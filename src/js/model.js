@@ -37,20 +37,22 @@ const Model = function (wrapper, canvas) {
     this.wrapper = wrapper;
     this.canvas = canvas;
 
-    if (useWebGLRenderer) {
-        this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas[0], alpha: true, antialias: true });
-    } else {
-        this.renderer = new THREE.CanvasRenderer({ canvas: this.canvas[0], alpha: true });
+    // Modern three.js has no non-WebGL renderer: without WebGL there is no 3D model.
+    if (!useWebGLRenderer) {
+        console.warn('WebGL not available, 3D model disabled');
+        return;
     }
+
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas[0], alpha: true, antialias: true });
 
     // initialize render size for current canvas size
     this.renderer.setSize(this.wrapper.width() * 2, this.wrapper.height() * 2);
 
     // load the model including materials
-    let model_file = useWebGLRenderer ? mixerList[3 - 1].model : 'fallback';
+    let model_file = mixerList[3 - 1].model;
 
-    // Temporary workaround for 'custom' model until akfreak's custom model is merged.
-    if (model_file == 'custom') { model_file = 'fallback'; }
+    // No dedicated model for 'custom' mixers yet.
+    if (model_file == 'custom') { model_file = 'quad_x'; }
 
     // setup scene
     this.scene = new THREE.Scene();
@@ -64,9 +66,10 @@ const Model = function (wrapper, canvas) {
     // move camera away from the model
     this.camera.position.z = 125;
 
-    // some light
-    const light = new THREE.AmbientLight(0x404040);
-    const light2 = new THREE.DirectionalLight(new THREE.Color(1, 1, 1), 1.5);
+    // some light (intensities x PI: three.js r155+ uses physical light units,
+    // this keeps the look of the original r97 scene)
+    const light = new THREE.AmbientLight(0x404040, Math.PI);
+    const light2 = new THREE.DirectionalLight(new THREE.Color(1, 1, 1), 1.5 * Math.PI);
     light2.position.set(0, 1, 0);
 
     // add camera, model, light to the foreground scene
@@ -87,16 +90,22 @@ const Model = function (wrapper, canvas) {
 };
 
 Model.prototype.loadJSON = function (model_file, callback) {
-    const loader = new THREE.JSONLoader();
+    // Models are in three.js Object JSON format (converted from the legacy
+    // Geometry format, which current three.js can no longer load).
+    // Read with fs: fetch()/XHR-based loaders cannot read file:// URLs in Electron.
+    const fs = require('fs');
+    const path = require('path');
+    const file = path.join(__dirname, 'src', 'resource', 'models', `${model_file}.json`);
 
-    loader.load(`./src/resource/models/${model_file}.json`, function (geometry, materials) {
+    fs.promises.readFile(file, 'utf8')
+        .then((text) => {
+            const model = new THREE.ObjectLoader().parse(JSON.parse(text));
 
-        const model = new THREE.Mesh(geometry, materials);
+            model.scale.set(15, 15, 15);
 
-        model.scale.set(15, 15, 15);
-
-        callback(model);
-    });
+            callback(model);
+        })
+        .catch((err) => console.error(`Failed to load 3D model ${file}:`, err));
 };
 
 Model.prototype.canUseWebGLRenderer = function () {
@@ -129,7 +138,7 @@ Model.prototype.rotateBy = function (x, y, z) {
 };
 
 Model.prototype.render = function () {
-    if (!this.model) { return; }
+    if (!this.model || !this.renderer) { return; }
 
     // draw
     this.renderer.render(this.scene, this.camera);
@@ -137,6 +146,8 @@ Model.prototype.render = function () {
 
 // handle canvas resize
 Model.prototype.resize = function () {
+    if (!this.renderer) { return; }
+
     this.renderer.setSize(this.wrapper.width() * 2, this.wrapper.height() * 2);
 
     this.camera.aspect = this.wrapper.width() / this.wrapper.height();
@@ -146,7 +157,7 @@ Model.prototype.resize = function () {
 };
 
 Model.prototype.dispose = function () {
-    if (this.canUseWebGLRenderer()) {
+    if (this.renderer) {
         this.renderer.forceContextLoss();
         this.renderer.dispose();
     }
