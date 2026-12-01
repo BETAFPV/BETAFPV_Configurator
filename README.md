@@ -1,23 +1,39 @@
 # BETAFPV Configurator
 
+[中文](README_CN.md)
+
 ## Developers
-- 安装**Visual Studio Code** ：[https://code.visualstudio.com/](https://code.visualstudio.com/ "here")
-- 安装**node.js**：https://nodejs.org/en/download/
-- 安装**nvm**：[https://github.com/coreybutler/nvm-windows/releases](https://github.com/coreybutler/nvm-windows/releases "here")(nvm-setup.zip)
-- 克隆项目到本地：`git clone git@github.com:BETAFPV/BETAFPV_Configurator.git`
-- 通过VS Code打开项目文件夹，在VS Code的菜单栏的Terminal新建终端并输入以下命令：
+
+### Requirements
+- **Visual Studio Code** (or any editor): https://code.visualstudio.com/
+- **Node.js 22.12 or later** (tested with Node.js 26): https://nodejs.org/en/download/
+- **nvm** (recommended, to manage Node.js versions):
+  - Windows: [nvm-windows](https://github.com/coreybutler/nvm-windows/releases) (`nvm-setup.zip`)
+  - macOS / Linux: [nvm](https://github.com/nvm-sh/nvm)
+
+### Getting started
+Clone the project:
 ```
-#安装Node虚拟机
-nvm install 20
-nvm use 20
-#加载所有的关联包
+git clone git@github.com:BETAFPV/BETAFPV_Configurator.git
+```
+
+Open the project folder in VS Code, open a new terminal (**Terminal** menu) and run:
+```
+# Install and select Node.js
+nvm install 26
+nvm use 26
+
+# Install all dependencies
 npm install
 
-#启动electron程序
-electron .
+# Start the Electron app
+npm start
 ```
 
-`serialport` and `node-hid` now ship prebuilt native binaries (N-API, ABI-stable) for
+On first start, Electron downloads its binary automatically.
+
+### Native modules
+`serialport` and `node-hid` ship prebuilt native binaries (N-API, ABI-stable) for
 Windows/macOS/Linux, so **no rebuild step is required** after `npm install` — do not run
 `electron-rebuild`. That tool predates these packages' current prebuild mechanism and will
 force an unnecessary from-source `node-gyp` recompile, which can fail (missing a full native
@@ -26,12 +42,26 @@ to stop working with no visible error. If you ever hit an actual `NODE_MODULE_VE
 error (which means no prebuild matched your platform), use the maintained replacement instead:
 ```
 npx @electron/rebuild
+```
 
+npm 11 and later ask for approval before running dependency install scripts and may warn about
+`node-hid` and `@serialport/bindings-cpp`. Both work without them (they use the prebuilt
+binaries). To approve them once and silence the warning:
+```
+npm install-scripts approve node-hid @serialport/bindings-cpp
+```
 
+### Packaging
+```
+npm run package-win          # Windows x64   -> ./Windows
+npm run package-linux        # Linux x64     -> ./Linux
+npm run package-mac-x64      # macOS Intel   -> ./Mac
+npm run package-mac-arm64    # macOS Apple Silicon -> ./Mac
+```
 
-若在VS Code输入命令时出现以下错误：无法加载文件xxx.ps1，因为在此系统中禁止脚本。 解决方案如下：
-- 按下Window+R，输入**powershell**，回车或确定。
-- 输入**Set-Executionpolicy remotesigned**,回车。
-- 输入**y**回车。
-
-
+### Troubleshooting (Windows)
+If VS Code's terminal shows the error *"cannot be loaded because running scripts is disabled
+on this system"* (for a `xxx.ps1` file):
+- Press **Win+R**, type **powershell** and press Enter.
+- Type **Set-ExecutionPolicy RemoteSigned** and press Enter.
+- Type **y** and press Enter.
