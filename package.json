@@ -4,10 +4,10 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "package-win": "electron-packager . BETAFPV_Configurator --platform=win32 --arch=x64  --out=./Windows --app-version=2.0.0 --overwrite --icon=./BETAFPV_ICO.ico",
-    "package-linux": "electron-packager . BETAFPV_Configurator --platform=linux  --arch=x64 --out=./Linux   --app-version=2.0.0 --overwrite --icon=./BETAFPV_ICO.ico",
-    "package-mac-x64": "electron-packager . BETAFPV_Configurator --platform=darwin  --arch=x64 --out=./Mac   --app-version=2.0.0 --overwrite --icon=./BETAFPV_LOGO.icns",
-    "package-mac-arm64": "electron-packager . BETAFPV_Configurator --platform=darwin  --arch=arm64 --out=./Mac   --app-version=2.0.0 --overwrite --icon=./BETAFPV_LOGO.icns"
+    "package-win": "electron-packager . BETAFPV_Configurator --platform=win32 --arch=x64  --out=./Windows --app-version=2.0.0 --overwrite --no-asar --icon=./BETAFPV_ICO.ico",
+    "package-linux": "electron-packager . BETAFPV_Configurator --platform=linux  --arch=x64 --out=./Linux   --app-version=2.0.0 --overwrite --no-asar --icon=./BETAFPV_ICO.ico",
+    "package-mac-x64": "electron-packager . BETAFPV_Configurator --platform=darwin  --arch=x64 --out=./Mac   --app-version=2.0.0 --overwrite --no-asar --icon=./BETAFPV_LOGO.icns",
+    "package-mac-arm64": "electron-packager . BETAFPV_Configurator --platform=darwin  --arch=arm64 --out=./Mac   --app-version=2.0.0 --overwrite --no-asar --icon=./BETAFPV_LOGO.icns"
   },
   "window": {
     "icon": "images/logo/BETAFPV_logo_blue.png",
@@ -22,8 +22,8 @@
     "@electron/remote": "^2.1.3",
     "blueimp-md5": "^2.19.0",
     "crypto-js": "^4.1.1",
-    "electron-packager": "^17.1.2",
-    "i18next": "^19.0.0",
+    "electron-reloader": "^1.2.3",
+    "i18next": "^27.2.10",
     "i18next-xhr-backend": "^3.2.2",
     "jquery": "^3.6.0",
     "jsonfile": "^6.1.0",
@@ -33,13 +33,13 @@
     "semver": "^7.3.5",
     "serialport": "^13.0.0",
     "switchery-latest": "^0.8.2",
-    "three": "~0.97.0",
+    "three": "^0.187.0",
     "underscore": "^1.13.1",
-    "usb": "^3.1.0",
-    "electron-reloader": "^1.2.3"
+    "usb": "^3.1.0"
   },
   "devDependencies": {
-    "electron": "^44.0.0"
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.5.0"
   },
   "repository": {
     "type": "git",

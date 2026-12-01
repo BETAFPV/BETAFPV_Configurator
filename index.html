@@ -34,9 +34,12 @@
         <script src="./src/js/sensors.js"></script>
 
 
-        <script type="text/javascript" src="./node_modules/three/build/three.min.js"></script>
-        <script type="text/javascript" src="./node_modules/three/examples/js/renderers/CanvasRenderer.js"></script>
-        <script type="text/javascript" src="./node_modules/three/examples/js/renderers/Projector.js"></script>
+        <!-- three.js is ESM-only; expose it as the THREE global used by model.js.
+             Module scripts run after parsing, before window.onload. -->
+        <script type="module">
+            import * as THREE from './node_modules/three/build/three.module.js';
+            window.THREE = THREE;
+        </script>
 
     </head>
     <body>

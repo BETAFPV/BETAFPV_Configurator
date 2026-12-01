@@ -118,7 +118,8 @@ receiver.initialize = function (callback) {
 receiver.renderModel = function () {
     if (this.keepRendering) { requestAnimationFrame(this.renderModel.bind(this)); }
 
-    if (!this.clock) { this.clock = new THREE.Clock(); }
+    if (!this.clock) { this.clock = new THREE.Timer(); }  // THREE.Clock is deprecated since r183
+    this.clock.update();
 
     if (FC.RC.channels[0] && FC.RC.channels[1] && FC.RC.channels[2]) {
         const delta = this.clock.getDelta();
